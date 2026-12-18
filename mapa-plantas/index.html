@@ -77,6 +77,7 @@ button:focus-visible,.tg:focus-within,input:focus-visible{outline:2px solid var(
    <button id="vBq" aria-pressed="false">Barranquilla</button>
    <button id="vCar" aria-pressed="true">Región Caribe</button>
    <button id="vCol" aria-pressed="false">Colombia</button>
+   <button id="vEc" aria-pressed="false">Ecuador</button>
    <span class="sp"></span>
    <label class="tg"><input type="checkbox" id="fA" checked><span class="dot" style="background:#166749"></span> Activas</label>
    <label class="tg"><input type="checkbox" id="fE" checked><span class="dot" style="background:#f2a900"></span> En ejecución</label>
@@ -95,6 +96,7 @@ button:focus-visible,.tg:focus-within,input:focus-visible{outline:2px solid var(
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="tierra.js"></script>
 <script src="departamentos.js"></script>
+<script src="ecuador.js"></script>
 <script>
 // nombre, estado (1 activa, 3 en ejecución), kW, lat, lng, municipio, departamento, detalle, desde, fuente
 const P=[["Planta activa 1", 1, 10, 11.01, -74.81, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 2", 1, 12, 11.03, -74.85, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 3", 1, 5, 11.02, -74.81, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 4", 1, 50, 11.0, -74.82, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 5", 1, 23, 10.97, -74.85, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 6", 1, 3.5, 10.97, -74.79, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 7", 1, 30, 11.01, -74.81, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 8", 1, 12, 11.0, -74.8, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 9", 1, 8.5, 10.96, -74.79, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 10", 1, 10, 10.95, -74.8, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 11", 1, 10, 11.01, -74.81, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 12", 1, 12, 11.01, -74.83, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 13", 1, 36, 10.97, -74.85, "Barranquilla", "Atlántico", "", "2024", "Growatt"], ["Planta activa 14", 1, 15.36, 11.01, -74.82, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 15", 1, 19.2, 11.0, -74.81, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 16", 1, 6, 10.96, -74.8, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 17", 1, 53.9, 11.02, -74.81, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 18", 1, 10, 11.01, -74.82, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 19", 1, 6, 11.0, -74.81, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 20", 1, 11, 11.01, -74.81, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 21", 1, 8, 11.0, -74.81, "Barranquilla", "Atlántico", "", "2026", "Growatt"], ["Planta activa 22", 1, 12, 10.83, -75.15, "Costa del Atlántico", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 23", 1, 23, 11.02, -74.88, "Puerto Colombia", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 24", 1, 35, 11.03, -74.9, "Puerto Colombia", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 25", 1, 24, 11.02, -74.89, "Puerto Colombia", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 26", 1, 150, 10.76, -74.76, "Santo Tomás", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 27", 1, 12, 10.39, -75.48, "Cartagena", "Bolívar", "", "2026", "GoodWe SEMS+"], ["Planta activa 28", 1, 36, 10.39, -75.48, "Cartagena", "Bolívar", "", "", "GoodWe SEMS+"], ["Planta activa 29", 1, 12, 10.56, -75.47, "Norte de Cartagena", "Bolívar", "", "", "GoodWe SEMS+"], ["Planta activa 30", 1, 17, 10.56, -75.47, "Norte de Cartagena", "Bolívar", "", "2026", "GoodWe SEMS+"], ["Planta activa 31", 1, 17, 10.52, -75.48, "Norte de Cartagena", "Bolívar", "", "2026", "GoodWe SEMS+"], ["Planta activa 32", 1, 0, 11.01, -74.75, "Sitionuevo (Palermo)", "Magdalena", "", "", "Growatt"], ["Planta activa 33", 1, 0, 9.39, -75.07, "San Pedro", "Sucre", "", "2026", "Growatt"], ["Proyecto en ejecución 1", 3, 0, 11.02, -74.85, "Barranquilla", "Atlántico", "", "", ""], ["Proyecto en ejecución 2", 3, 0, 11.0, -74.81, "Barranquilla", "Atlántico", "", "", ""], ["Proyecto en ejecución 3", 3, 10.1, 11.02, -74.84, "Barranquilla", "Atlántico", "", "", ""], ["Proyecto en ejecución 4", 3, 0, 11.04, -74.92, "Puerto Colombia", "Atlántico", "", "", ""], ["Proyecto en ejecución 5", 3, 0, 10.91, -74.81, "Soledad", "Atlántico", "", "", ""], ["Proyecto en ejecución 6", 3, 0, 10.36, -75.48, "Cartagena", "Bolívar", "", "", ""], ["Proyecto en ejecución 7", 3, 0, 10.56, -75.47, "Norte de Cartagena", "Bolívar", "", "", ""], ["Proyecto en ejecución 8", 3, 0, 10.56, -75.47, "Norte de Cartagena", "Bolívar", "", "", ""], ["Proyecto en ejecución 9", 3, 52.1, 10.51, -75.47, "Norte de Cartagena", "Bolívar", "", "", ""], ["Proyecto en ejecución 10", 3, 0, 10.14, -75.7, "Zona de Barú", "Bolívar", "", "", ""]];
@@ -119,8 +121,9 @@ const landStyle=()=>({color:css('--dep'),weight:1,fillColor:css('--land'),fillOp
 const depStyle=()=>({color:css('--dep'),weight:1,dashArray:'4 3',fill:false});
 const land=L.geoJSON(LAND,{style:landStyle}).addTo(map);
 const geo=L.geoJSON(CO,{style:depStyle}).addTo(map);
+const ecL=L.geoJSON(EC,{style:depStyle}).addTo(map);
 const cityL=L.layerGroup().addTo(map);
-[["BARRANQUILLA",10.985,-74.80],["CARTAGENA",10.41,-75.53],["SANTA MARTA",11.24,-74.20],["SOLEDAD",10.91,-74.77],["PUERTO COLOMBIA",11.0,-74.955],["BOGOTÁ",4.71,-74.07],["MEDELLÍN",6.24,-75.58]].forEach(([n,a,b])=>L.tooltip({permanent:true,direction:'center',className:'lbl'}).setLatLng([a,b]).setContent(n).addTo(cityL));
+[["BARRANQUILLA",10.985,-74.80],["CARTAGENA",10.41,-75.53],["SANTA MARTA",11.24,-74.20],["SOLEDAD",10.91,-74.77],["PUERTO COLOMBIA",11.0,-74.955],["BOGOTÁ",4.71,-74.07],["MEDELLÍN",6.24,-75.58],["ECUADOR",-1.45,-78.3],["QUITO",-0.18,-78.47],["GUAYAQUIL",-2.19,-79.89]].forEach(([n,a,b])=>L.tooltip({permanent:true,direction:'center',className:'lbl'}).setLatLng([a,b]).setContent(n).addTo(cityL));
 const pts=L.layerGroup().addTo(map);
 const mk={};
 const fA=document.getElementById('fA'),fE=document.getElementById('fE'),q=document.getElementById('q');
@@ -143,16 +146,16 @@ function list(){
  document.getElementById('lt').textContent=`Plantas (${rows.length})`;
  document.getElementById('list').innerHTML=rows.map(p=>`<button data-i="${p.i}"><span class="dot" style="background:${COL[p.s]}"></span><span>${esc(p.n)}</span><small>${esc(p.town)} · ${p.s===1?'activa':'en ejecución'}</small><strong>${p.kw?fmt(p.kw)+' kW':''}</strong></button>`).join('')||'<p style="padding:16px;color:var(--mute)">Sin resultados.</p>';
 }
-const vB=document.getElementById('vBq'),vK=document.getElementById('vCar'),vC=document.getElementById('vCol');
-const B={bq:[[10.89,-74.94],[11.06,-74.73]],car:L.latLngBounds(pl.map(p=>[p.lat,p.lng])).pad(.08),col:[[-4.3,-79.2],[12.6,-66.8]]};
-function view(w){vB.setAttribute('aria-pressed',w==='bq');vK.setAttribute('aria-pressed',w==='car');vC.setAttribute('aria-pressed',w==='col');map.fitBounds(B[w])}
-vB.addEventListener('click',()=>view('bq'));vK.addEventListener('click',()=>view('car'));vC.addEventListener('click',()=>view('col'));
+const vB=document.getElementById('vBq'),vK=document.getElementById('vCar'),vC=document.getElementById('vCol'),vE=document.getElementById('vEc');
+const B={bq:[[10.89,-74.94],[11.06,-74.73]],car:L.latLngBounds(pl.map(p=>[p.lat,p.lng])).pad(.08),col:[[-4.3,-79.2],[12.6,-66.8]],ec:[[-5.1,-81.2],[1.6,-75.1]]};
+function view(w){[[vB,'bq'],[vK,'car'],[vC,'col'],[vE,'ec']].forEach(([b,k])=>b.setAttribute('aria-pressed',k===w));map.fitBounds(B[w])}
+vB.addEventListener('click',()=>view('bq'));vK.addEventListener('click',()=>view('car'));vC.addEventListener('click',()=>view('col'));vE.addEventListener('click',()=>view('ec'));
 fA.addEventListener('change',draw);fE.addEventListener('change',draw);q.addEventListener('input',list);
-document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=mk[b.dataset.i];[vB,vK,vC].forEach(x=>x.setAttribute('aria-pressed',false));map.setView(m.getLatLng(),14);m.openPopup()});
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=mk[b.dataset.i];[vB,vK,vC,vE].forEach(x=>x.setAttribute('aria-pressed',false));map.setView(m.getLatLng(),14);m.openPopup()});
 const far=()=>document.getElementById('map').classList.toggle('far',map.getZoom()<9);
 map.on('zoomend',far);
 draw();view('car');far();
-const re=()=>{land.setStyle(landStyle);geo.setStyle(depStyle)};
+const re=()=>{land.setStyle(landStyle);geo.setStyle(depStyle);ecL.setStyle(depStyle)};
 new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',re);
 addEventListener('claude:export',e=>e.detail.setRows('#list',pl.map(p=>({Planta:p.n,Estado:p.s===1?'Activa':'En ejecución',kW:p.kw||'',Municipio:p.town,Departamento:p.dep,Detalle:p.addr}))));
