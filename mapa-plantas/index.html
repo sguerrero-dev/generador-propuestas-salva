@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa de plantas activas y en ejecución</title>
+<meta name="claude:search" content="Mapa interactivo de la región Caribe de Colombia con las plantas solares activas y en ejecución de una empresa de energía solar. Cada punto es una planta, del tamaño de su potencia, con su nombre; al hacer clic se ven dirección, kW y estado. Incluye cifras totales, filtros, búsqueda y lista por planta, en verde corporativo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--g:light-dark(#166749,#3fae82);--gd:light-dark(#0f4a35,#cfe8dc);--gl:light-dark(#e8f1ec,#1b2b24);--bg:light-dark(#ffffff,#0f1613);--panel:light-dark(#fff,#16201b);--ink:light-dark(#12211a,#e6efea);--mute:light-dark(#566760,#9db0a7);--line:light-dark(#d5e3dc,#2a3a33);--sea:light-dark(#dbe9e4,#122520);--land:light-dark(#ffffff,#1c2823);--dep:light-dark(#b9cfc5,#33473e);--y:#f2a900}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 36px}
+h1{font-size:clamp(26px,3.6vw,42px);line-height:1.08;margin:0;color:var(--gd);font-weight:700}
+h2{font-size:18px;margin:0;color:var(--gd)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;padding-bottom:16px;border-bottom:3px solid var(--g)}
+header .logo{height:46px;width:auto;color:var(--g)}
+.sub{color:var(--mute);margin:4px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.kpis div{background:var(--gl);padding:12px 16px}
+.kpis div:first-child{background:var(--g);color:#fff}
+.kpis b{display:block;font-size:clamp(24px,3.2vw,36px);line-height:1.15;color:var(--gd)}
+.kpis div:first-child b{color:#fff}
+.kpis span{font-size:14px;color:var(--mute)}
+.kpis div:first-child span{color:#e2f0e9}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header>
+ <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 147" role="img" aria-label="salva energy"><path fill="currentColor" fill-rule="evenodd" d="M92.6,127.0L93.3,113.6L88.7,117.5C86.2,119.7 80.3,125.0 75.7,129.3L67.2,137.1L54.9,136.8L42.6,136.5L55.6,124.8L68.5,113.0L80.8,113.0L93.0,113.0L93.0,109.2C93.0,105.8 93.8,104.6 102.0,96.5L111.0,87.6L110.4,105.0L109.8,122.5L100.8,131.5L91.9,140.5L92.6,127.0ZM742.5,135.6C734.2,133.0 728.1,128.2 726.0,122.6C723.5,115.7 723.3,116.0 730.2,116.0C736.2,116.0 736.7,116.2 738.3,118.9C741.0,123.5 747.9,126.3 755.1,125.8C765.6,125.0 769.9,119.9 770.8,106.8L771.3,98.6L767.9,101.4C757.6,110.1 742.5,110.3 731.9,102.0C726.7,97.8 722.1,88.4 721.4,79.9C718.9,53.4 746.3,36.1 766.5,51.5L771.0,55.0L771.0,51.0L771.0,47.0L777.0,47.0L783.1,47.0L782.8,82.8L782.5,118.5L779.8,123.2C774.2,132.6 765.6,137.1 753.1,136.9C749.5,136.9 744.7,136.3 742.5,135.6ZM802.0,135.1C802.0,134.6 804.6,127.9 807.8,120.2L813.7,106.2L801.9,76.9L790.2,47.5L796.7,47.2C800.3,47.0 803.6,47.3 804.0,47.7C804.4,48.1 808.2,58.3 812.6,70.2C816.9,82.1 820.8,91.6 821.1,91.2C821.5,90.8 825.5,80.7 830.1,68.8L838.4,47.0L844.7,47.0C848.2,47.0 851.0,47.3 851.0,47.6C851.0,48.3 816.2,131.8 814.9,134.2C814.1,135.6 812.6,136.0 808.0,136.0C804.7,136.0 802.0,135.6 802.0,135.1ZM38.5,116.0L22.5,115.5L13.5,106.7L4.5,97.8L22.5,98.5L40.5,99.2L48.8,107.3C57.1,115.6 58.0,116.7 55.8,116.6C55.1,116.5 47.3,116.3 38.5,116.0ZM185.5,105.6C179.9,103.0 175.7,98.9 174.1,94.7C172.1,89.4 172.4,89.0 179.5,89.0C184.4,89.0 186.0,89.3 186.0,90.4C186.0,92.6 191.7,96.8 195.5,97.6C202.5,98.9 210.1,93.9 208.5,89.0C207.7,86.5 202.7,83.9 194.0,81.5C179.3,77.5 174.0,72.7 174.0,63.4C174.0,57.0 176.8,52.5 183.0,49.0C189.0,45.6 203.3,45.4 209.4,48.5C214.5,51.1 218.9,56.6 219.7,61.3L220.3,65.0L214.1,65.0C208.6,65.0 207.9,64.8 207.1,62.7C204.4,55.8 191.5,54.3 187.5,60.4C184.1,65.6 187.9,68.7 202.6,73.0C215.6,76.7 221.5,82.7 220.8,91.6C220.2,98.2 217.1,102.6 210.6,105.6C203.4,108.9 192.5,108.9 185.5,105.6ZM245.0,105.9C231.2,99.7 224.6,82.4 229.4,65.6C234.8,47.0 259.3,39.6 273.6,52.2L277.0,55.2L277.0,51.1L277.0,47.0L283.5,47.0L290.0,47.0L290.0,77.0L290.0,107.0L283.5,107.0L277.0,107.0L277.0,102.9L277.0,98.8L273.0,102.3C265.9,108.3 253.8,109.9 245.0,105.9ZM402.2,105.4C391.4,100.0 386.6,91.3 386.5,77.0C386.5,68.6 386.8,66.9 389.3,61.8C397.1,45.9 417.6,40.9 431.5,51.4L435.0,54.1L435.0,50.6L435.0,47.0L441.5,47.0L448.0,47.0L448.0,77.0L448.0,107.0L441.5,107.0L435.0,107.0L435.0,103.4L435.0,99.9L431.5,102.6C423.5,108.7 411.1,109.9 402.2,105.4ZM504.0,107.1C489.6,102.7 481.1,87.2 484.0,70.8C486.9,55.1 497.8,46.0 514.0,46.0C531.0,46.0 543.0,58.5 543.0,76.2L543.0,82.0L520.0,82.0L497.0,82.0L497.0,84.4C497.0,90.2 506.4,98.0 513.5,98.0C517.8,97.9 524.5,94.6 526.5,91.6C528.1,89.3 528.9,89.0 534.6,89.0C542.0,89.0 542.4,89.7 538.4,95.6C532.8,104.0 524.8,108.0 514.0,107.9C509.9,107.9 505.4,107.5 504.0,107.1ZM636.5,106.8C612.6,98.2 609.8,61.7 632.0,49.5C637.0,46.8 638.3,46.5 647.0,46.5C655.7,46.5 657.0,46.8 661.9,49.5C671.9,55.0 678.0,67.5 676.3,78.8L675.8,82.0L652.9,82.0C635.9,82.0 630.0,82.3 630.0,83.2C630.0,83.8 630.9,86.3 632.1,88.6C637.0,98.9 651.5,100.9 658.9,92.5C661.8,89.2 662.3,89.0 668.5,89.0C672.1,89.0 675.0,89.4 675.0,89.8C675.0,91.7 668.9,99.9 665.8,102.3C658.9,107.6 644.8,109.7 636.5,106.8ZM303.0,66.5L303.0,26.0L309.5,26.0L316.0,26.0L316.0,66.5L316.0,107.0L309.5,107.0L303.0,107.0L303.0,66.5ZM334.8,79.2C329.0,64.0 323.9,50.5 323.5,49.2C322.8,46.9 323.0,46.9 329.6,47.2L336.3,47.5L343.9,69.5C348.1,81.6 351.9,92.4 352.4,93.5C353.0,95.0 354.5,91.6 359.1,78.5C362.3,69.2 366.2,58.2 367.6,54.2L370.2,47.0L376.6,47.0C380.1,47.0 383.0,47.3 383.0,47.6C383.0,48.0 378.0,61.5 371.8,77.6L360.7,107.0L353.0,107.0L345.4,107.0L334.8,79.2ZM552.8,77.0L553.1,47.0L559.0,47.0L565.0,47.0L565.0,50.2C565.0,53.1 565.1,53.2 566.8,51.7C576.1,43.2 595.0,44.6 602.5,54.3C607.2,60.5 608.0,65.4 608.0,87.2L608.0,107.0L601.5,107.0L595.0,107.0L595.0,87.2C595.0,70.0 594.8,67.0 593.2,64.0C589.6,57.1 578.7,54.7 571.9,59.3C566.0,63.2 565.5,65.3 565.2,87.2L564.9,107.0L558.7,107.0L552.5,107.0L552.8,77.0ZM686.0,77.0L686.0,47.0L692.5,47.0L699.0,47.0L699.0,50.7L699.0,54.4L701.8,51.7C705.0,48.7 710.9,46.0 714.5,46.0C716.9,46.0 717.0,46.2 717.0,52.5L717.0,59.0L712.9,59.0C707.2,59.0 702.5,61.5 700.6,65.5C699.3,68.1 699.0,72.6 699.0,87.9L699.0,107.0L692.5,107.0L686.0,107.0L686.0,77.0ZM118.5,94.8C113.1,88.6 107.9,82.6 107.0,81.5C105.5,79.8 105.3,78.0 105.9,67.6L106.5,55.7L117.9,68.6L129.3,81.5L129.1,93.5C129.0,100.1 128.8,105.6 128.6,105.7C128.4,105.9 123.9,101.0 118.5,94.8ZM21.7,84.5L10.9,72.1L11.2,59.4L11.5,46.8L23.1,60.2L34.6,73.5L34.2,85.3C34.0,91.7 33.5,97.0 33.1,97.0C32.8,96.9 27.6,91.3 21.7,84.5ZM266.3,95.6C280.1,89.9 280.6,65.9 267.0,59.0C262.4,56.7 256.3,56.4 251.7,58.4C237.3,64.6 237.1,87.9 251.5,95.8C254.3,97.4 262.4,97.3 266.3,95.6ZM424.9,95.6C432.4,91.7 435.6,84.8 434.8,74.0C433.4,55.0 408.4,50.5 400.8,67.8C396.5,77.5 400.4,90.6 409.0,95.1C413.2,97.4 421.0,97.6 424.9,95.6ZM761.4,94.6C772.0,88.4 773.8,71.0 764.8,62.3C751.8,49.8 732.1,60.7 734.3,79.2C736.0,93.6 749.7,101.4 761.4,94.6ZM530.0,70.6C530.0,67.1 526.7,61.8 523.0,59.4C513.3,52.9 499.5,58.1 497.4,68.9L496.8,72.0L513.4,72.0C526.8,72.0 530.0,71.7 530.0,70.6ZM663.0,69.8C663.0,68.5 662.1,66.1 661.0,64.3C654.2,53.0 636.6,54.5 631.4,66.7C629.1,72.1 628.9,72.0 646.5,72.0C662.9,72.0 663.0,72.0 663.0,69.8ZM29.5,47.8L30.2,30.5L38.3,22.3C42.8,17.7 46.7,14.0 47.0,14.0C47.3,14.0 47.3,19.9 47.2,27.2L46.8,40.4L59.8,28.2L72.8,16.0L84.4,16.0C90.8,16.0 96.0,16.4 96.0,16.9C96.0,17.4 90.3,23.0 83.4,29.4L70.9,41.0L59.1,41.0L47.3,41.0L46.7,44.5C46.1,48.0 32.0,65.0 29.7,65.0C29.2,65.0 29.1,58.3 29.5,47.8ZM103.4,54.3C99.9,54.0 98.2,52.8 90.4,45.4L81.5,36.9L99.5,37.5L117.5,38.1L126.0,46.6L134.5,55.0L121.0,54.8C113.6,54.7 105.7,54.5 103.4,54.3Z"/></svg>
+ <div><h1>Mapa de plantas activas y en ejecución</h1><p class="sub">Región Caribe, Colombia · monitoreo GoodWe SEMS+ y Growatt · 18 de diciembre de 2026</p></div>
+</header>
+<div class="kpis" id="kpis"></div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{border:1.5px solid var(--g);display:flex;flex-direction:column;background:var(--panel)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-bottom:1px solid var(--line);align-items:center}
+button,.tg{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;border-radius:4px}
+button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+button:focus-visible,.tg:focus-within,input:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.tg{display:flex;align-items:center;gap:8px}
+.tg input{width:18px;height:18px;accent-color:var(--g)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.sp{flex:1}
+#map{height:min(74vh,680px);min-height:440px;background:var(--sea)}
+.leaflet-container{background:var(--sea);font:inherit}
+.leaflet-popup-content{font:14px/1.45 Poppins,sans-serif;margin:12px 14px}
+.leaflet-popup-content b{font-size:15px;color:#0f4a35}
+.lbl{background:none;border:0;box-shadow:none;font-weight:600;font-size:12px;color:var(--mute);padding:0;letter-spacing:.02em}
+.lbl::before,.nm::before{display:none}
+.nm{background:var(--panel);border:1px solid var(--line);box-shadow:none;color:var(--gd);font-weight:500;font-size:11.5px;padding:0 5px;border-radius:3px;white-space:nowrap}
+.far .nm{display:none}
+.side{border:1.5px solid var(--g);display:flex;flex-direction:column;background:var(--panel);max-height:calc(min(74vh,680px) + 68px)}
+.side h2{padding:14px 16px 8px}
+#q{font:inherit;font-size:16px;margin:0 16px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+.list{overflow:auto;flex:1;border-top:1px solid var(--line)}
+.list button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:8px 16px;min-height:52px}
+.list button:hover{background:var(--gl)}
+.list small{grid-column:2;color:var(--mute);font-size:12.5px}
+.list strong{grid-row:1/3;grid-column:3;font-weight:600;font-size:14px;color:var(--gd)}
+.list .dot{grid-row:1/3}
+.note{font-size:13px;color:var(--mute);margin-top:12px;max-width:110ch}
+</style>
+<div class="grid">
+ <div class="mapbox">
+  <div class="bar">
+   <button id="vBq" aria-pressed="false">Barranquilla</button>
+   <button id="vCar" aria-pressed="true">Región Caribe</button>
+   <button id="vCol" aria-pressed="false">Colombia</button>
+   <span class="sp"></span>
+   <label class="tg"><input type="checkbox" id="fA" checked><span class="dot" style="background:#166749"></span> Activas</label>
+   <label class="tg"><input type="checkbox" id="fE" checked><span class="dot" style="background:#f2a900"></span> En ejecución</label>
+  </div>
+  <div id="map"></div>
+ </div>
+ <div class="side">
+  <h2 id="lt">Plantas</h2>
+  <input id="q" type="search" placeholder="Buscar municipio" aria-label="Buscar planta o municipio">
+  <div class="list" id="list"></div>
+ </div>
+</div>
+<p class="note">El tamaño de cada punto es proporcional a los kW instalados. La potencia total no incluye las plantas en ejecución ni dos plantas sin kW registrados. Falta por ubicar una planta en ejecución. Por privacidad de los clientes, las plantas no llevan nombre y su ubicación está redondeada a cerca de 1 km.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="tierra.js"></script>
+<script src="departamentos.js"></script>
+<script>
+// nombre, estado (1 activa, 3 en ejecución), kW, lat, lng, municipio, departamento, detalle, desde, fuente
+const P=[["Planta activa 1", 1, 10, 11.01, -74.81, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 2", 1, 12, 11.03, -74.85, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 3", 1, 5, 11.02, -74.81, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 4", 1, 50, 11.0, -74.82, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 5", 1, 23, 10.97, -74.85, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 6", 1, 3.5, 10.97, -74.79, "Barranquilla", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 7", 1, 30, 11.01, -74.81, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 8", 1, 12, 11.0, -74.8, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 9", 1, 8.5, 10.96, -74.79, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 10", 1, 10, 10.95, -74.8, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 11", 1, 10, 11.01, -74.81, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 12", 1, 12, 11.01, -74.83, "Barranquilla", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 13", 1, 36, 10.97, -74.85, "Barranquilla", "Atlántico", "", "2024", "Growatt"], ["Planta activa 14", 1, 15.36, 11.01, -74.82, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 15", 1, 19.2, 11.0, -74.81, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 16", 1, 6, 10.96, -74.8, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 17", 1, 53.9, 11.02, -74.81, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 18", 1, 10, 11.01, -74.82, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 19", 1, 6, 11.0, -74.81, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 20", 1, 11, 11.01, -74.81, "Barranquilla", "Atlántico", "", "2025", "Growatt"], ["Planta activa 21", 1, 8, 11.0, -74.81, "Barranquilla", "Atlántico", "", "2026", "Growatt"], ["Planta activa 22", 1, 12, 10.83, -75.15, "Costa del Atlántico", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 23", 1, 23, 11.02, -74.88, "Puerto Colombia", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 24", 1, 35, 11.03, -74.9, "Puerto Colombia", "Atlántico", "", "2026", "GoodWe SEMS+"], ["Planta activa 25", 1, 24, 11.02, -74.89, "Puerto Colombia", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 26", 1, 150, 10.76, -74.76, "Santo Tomás", "Atlántico", "", "", "GoodWe SEMS+"], ["Planta activa 27", 1, 12, 10.39, -75.48, "Cartagena", "Bolívar", "", "2026", "GoodWe SEMS+"], ["Planta activa 28", 1, 36, 10.39, -75.48, "Cartagena", "Bolívar", "", "", "GoodWe SEMS+"], ["Planta activa 29", 1, 12, 10.56, -75.47, "Norte de Cartagena", "Bolívar", "", "", "GoodWe SEMS+"], ["Planta activa 30", 1, 17, 10.56, -75.47, "Norte de Cartagena", "Bolívar", "", "2026", "GoodWe SEMS+"], ["Planta activa 31", 1, 17, 10.52, -75.48, "Norte de Cartagena", "Bolívar", "", "2026", "GoodWe SEMS+"], ["Planta activa 32", 1, 0, 11.01, -74.75, "Sitionuevo (Palermo)", "Magdalena", "", "", "Growatt"], ["Planta activa 33", 1, 0, 9.39, -75.07, "San Pedro", "Sucre", "", "2026", "Growatt"], ["Proyecto en ejecución 1", 3, 0, 11.02, -74.85, "Barranquilla", "Atlántico", "", "", ""], ["Proyecto en ejecución 2", 3, 0, 11.0, -74.81, "Barranquilla", "Atlántico", "", "", ""], ["Proyecto en ejecución 3", 3, 10.1, 11.02, -74.84, "Barranquilla", "Atlántico", "", "", ""], ["Proyecto en ejecución 4", 3, 0, 11.04, -74.92, "Puerto Colombia", "Atlántico", "", "", ""], ["Proyecto en ejecución 5", 3, 0, 10.91, -74.81, "Soledad", "Atlántico", "", "", ""], ["Proyecto en ejecución 6", 3, 0, 10.36, -75.48, "Cartagena", "Bolívar", "", "", ""], ["Proyecto en ejecución 7", 3, 0, 10.56, -75.47, "Norte de Cartagena", "Bolívar", "", "", ""], ["Proyecto en ejecución 8", 3, 0, 10.56, -75.47, "Norte de Cartagena", "Bolívar", "", "", ""], ["Proyecto en ejecución 9", 3, 52.1, 10.51, -75.47, "Norte de Cartagena", "Bolívar", "", "", ""], ["Proyecto en ejecución 10", 3, 0, 10.14, -75.7, "Zona de Barú", "Bolívar", "", "", ""]];
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COL={1:'#166749',3:'#f2a900'};
+const pl=P.map(([n,s,kw,lat,lng,town,dep,addr,on,src],i)=>({i,n,s,kw,lat,lng,town,dep,addr,on,src}));
+const seen={};
+for(const p of pl){const k=p.lat+','+p.lng;const c=seen[k]=(seen[k]||0)+1;const a=c*2.1;p.plat=c>1?p.lat+0.0022*Math.sin(a):p.lat;p.plng=c>1?p.lng+0.0022*Math.cos(a):p.lng}
+const act=pl.filter(p=>p.s===1),exe=pl.filter(p=>p.s===3);
+const fmt=x=>x.toLocaleString('es-CO',{maximumFractionDigits:1});
+const kw=act.reduce((a,p)=>a+p.kw,0);
+const NOLOC=1;
+document.getElementById('kpis').innerHTML=[
+ [act.length+exe.length+NOLOC,'proyectos en total'],[act.length,'plantas activas'],[fmt(Math.round(kw))+' kW','potencia instalada activa'],[exe.length+NOLOC,'en ejecución']
+].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+const map=L.map('map',{zoomSnap:.25,attributionControl:false,maxBounds:[[-6,-85],[16,-64]]});
+const landStyle=()=>({color:css('--dep'),weight:1,fillColor:css('--land'),fillOpacity:1});
+const depStyle=()=>({color:css('--dep'),weight:1,dashArray:'4 3',fill:false});
+const land=L.geoJSON(LAND,{style:landStyle}).addTo(map);
+const geo=L.geoJSON(CO,{style:depStyle}).addTo(map);
+const cityL=L.layerGroup().addTo(map);
+[["BARRANQUILLA",10.985,-74.80],["CARTAGENA",10.41,-75.53],["SANTA MARTA",11.24,-74.20],["SOLEDAD",10.91,-74.77],["PUERTO COLOMBIA",11.0,-74.955],["BOGOTÁ",4.71,-74.07],["MEDELLÍN",6.24,-75.58]].forEach(([n,a,b])=>L.tooltip({permanent:true,direction:'center',className:'lbl'}).setLatLng([a,b]).setContent(n).addTo(cityL));
+const pts=L.layerGroup().addTo(map);
+const mk={};
+const fA=document.getElementById('fA'),fE=document.getElementById('fE'),q=document.getElementById('q');
+const vis=p=>(p.s===1?fA.checked:fE.checked);
+function draw(){
+ pts.clearLayers();
+ for(const p of pl){
+  if(!vis(p))continue;
+  const r=6+Math.sqrt(p.kw||4)*1.7;
+  const m=L.circleMarker([p.plat,p.plng],{radius:r,color:'#fff',weight:1.5,fillColor:COL[p.s],fillOpacity:.92});
+  m.bindPopup(`<b>${esc(p.n)}</b><br><span style="color:${COL[p.s]};font-weight:600">${p.s===1?'Activa':'En ejecución'}</span>${p.kw?' · '+fmt(p.kw)+' kW':''}<br>${esc(p.addr)}<br>${esc(p.town)}, ${esc(p.dep)}${p.on?'<br>En operación desde '+esc(p.on):''}${p.src?'<br><span style="color:#566760">'+esc(p.src)+'</span>':''}`);
+  m.bindTooltip(esc(p.n),{permanent:true,direction:'right',className:'nm',offset:[r-2,0]});
+  m.addTo(pts);mk[p.i]=m;
+ }
+ list();
+}
+function list(){
+ const t=q.value.trim().toLowerCase();
+ const rows=pl.filter(p=>vis(p)&&(!t||(p.n+' '+p.town).toLowerCase().includes(t))).sort((a,b)=>a.s-b.s||b.kw-a.kw||a.n.localeCompare(b.n));
+ document.getElementById('lt').textContent=`Plantas (${rows.length})`;
+ document.getElementById('list').innerHTML=rows.map(p=>`<button data-i="${p.i}"><span class="dot" style="background:${COL[p.s]}"></span><span>${esc(p.n)}</span><small>${esc(p.town)} · ${p.s===1?'activa':'en ejecución'}</small><strong>${p.kw?fmt(p.kw)+' kW':''}</strong></button>`).join('')||'<p style="padding:16px;color:var(--mute)">Sin resultados.</p>';
+}
+const vB=document.getElementById('vBq'),vK=document.getElementById('vCar'),vC=document.getElementById('vCol');
+const B={bq:[[10.89,-74.94],[11.06,-74.73]],car:L.latLngBounds(pl.map(p=>[p.lat,p.lng])).pad(.08),col:[[-4.3,-79.2],[12.6,-66.8]]};
+function view(w){vB.setAttribute('aria-pressed',w==='bq');vK.setAttribute('aria-pressed',w==='car');vC.setAttribute('aria-pressed',w==='col');map.fitBounds(B[w])}
+vB.addEventListener('click',()=>view('bq'));vK.addEventListener('click',()=>view('car'));vC.addEventListener('click',()=>view('col'));
+fA.addEventListener('change',draw);fE.addEventListener('change',draw);q.addEventListener('input',list);
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=mk[b.dataset.i];[vB,vK,vC].forEach(x=>x.setAttribute('aria-pressed',false));map.setView(m.getLatLng(),14);m.openPopup()});
+const far=()=>document.getElementById('map').classList.toggle('far',map.getZoom()<9);
+map.on('zoomend',far);
+draw();view('car');far();
+const re=()=>{land.setStyle(landStyle);geo.setStyle(depStyle)};
+new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',re);
+addEventListener('claude:export',e=>e.detail.setRows('#list',pl.map(p=>({Planta:p.n,Estado:p.s===1?'Activa':'En ejecución',kW:p.kw||'',Municipio:p.town,Departamento:p.dep,Detalle:p.addr}))));
+}
+</script>
+</body>
+</html>
