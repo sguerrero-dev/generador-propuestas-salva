@@ -49,7 +49,7 @@ button,.tg{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border:1px
 button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
 button:focus-visible,.tg:focus-within,input:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 .tg{display:flex;align-items:center;gap:8px}
-.tg input{width:18px;height:18px;accent-color:var(--g)}
+.tg{position:relative;user-select:none}.tg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.tg:has(input:checked){background:var(--gl);border-color:var(--g);font-weight:600}.tg:has(input:not(:checked)){opacity:.55}.tg:has(input:not(:checked)) .dot{background:transparent!important;box-shadow:inset 0 0 0 2px var(--mute)}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .sp{flex:1}
 #map{height:min(74vh,680px);min-height:440px;background:var(--sea)}
