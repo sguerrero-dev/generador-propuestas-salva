@@ -25,7 +25,7 @@ h2{font-size:18px;margin:0;color:var(--gd)}
 header{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;padding-bottom:16px;border-bottom:3px solid var(--g)}
 header .logo{height:46px;width:auto;color:var(--g)}
 .sub{color:var(--mute);margin:4px 0 0}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
 .kpis div{background:var(--gl);padding:12px 16px}
 .kpis div:first-child{background:var(--g);color:#fff}
 .kpis b{display:block;font-size:clamp(24px,3.2vw,36px);line-height:1.15;color:var(--gd)}
@@ -89,7 +89,7 @@ button:focus-visible,.tg:focus-within,input:focus-visible{outline:2px solid var(
   <div class="list" id="list"></div>
  </div>
 </div>
-<p class="note">El tamaño de cada punto es proporcional a los kW instalados. La potencia total no incluye las plantas en ejecución ni dos plantas sin kW registrados. Falta por ubicar una planta en ejecución. Por privacidad de los clientes, las plantas no llevan nombre y su ubicación está redondeada a cerca de 1 km.</p>
+<p class="note">El tamaño de cada punto es proporcional a los kW instalados. Dos plantas activas no tienen kW registrados y no suman. La potencia en ejecución solo incluye los proyectos con kW conocidos (2 de 11). Falta por ubicar una planta en ejecución. Por privacidad de los clientes, las plantas no llevan nombre y su ubicación está redondeada a cerca de 1 km.</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -109,8 +109,9 @@ const act=pl.filter(p=>p.s===1),exe=pl.filter(p=>p.s===3);
 const fmt=x=>x.toLocaleString('es-CO',{maximumFractionDigits:1});
 const kw=act.reduce((a,p)=>a+p.kw,0);
 const NOLOC=1;
+const ekw=exe.reduce((a,p)=>a+p.kw,0);
 document.getElementById('kpis').innerHTML=[
- [act.length+exe.length+NOLOC,'proyectos en total'],[act.length,'plantas activas'],[fmt(Math.round(kw))+' kW','potencia instalada activa'],[exe.length+NOLOC,'en ejecución']
+ [act.length+exe.length+NOLOC,'proyectos en total'],[act.length,'plantas activas'],[exe.length+NOLOC,'en ejecución'],[fmt(Math.round(kw+ekw))+' kW','potencia total (instalada + en ejecución)'],[fmt(Math.round(kw))+' kW','potencia instalada activa'],[fmt(Math.round(ekw))+' kW','potencia en ejecución']
 ].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 
 const map=L.map('map',{zoomSnap:.25,attributionControl:false,maxBounds:[[-6,-85],[16,-64]]});
